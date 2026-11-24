@@ -8,3 +8,4 @@
 - Build Gradle tres lent (5-10 min, machine partagee) : toujours en arriere-plan, `--console=plain`, sortie dans /tmp/*.log, timeout max 7200000. Ne JAMAIS `taskkill java.exe` (tue les builds des autres agents). `gradle wrapper` a bloque.
 - Le telephone SM-A032F est verrouille par un code (screencap vide, keyguard) : sans deverrouillage par le Patron, pas de test sur appareil. Ne pas deviner le code. Apres reinstall, l'accessibilite de l'appli est a reactiver a la main.
 - Bash du harnais : un gros heredoc `<<'EOF'` avec des apostrophes a plante ; utiliser l'outil Write pour les fichiers.
+- 24/11/2026 ordre 005 design : theme Material3 papier/encre/vert, UiState.kt, adb = C:/Users/lapep/Android/Sdk/platform-tools/adb.exe. Pour le vert : faux central --scenario aucun + adb reverse tcp:8080. Ne pas garder de capture du volet de notifications (messages prives).
