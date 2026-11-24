@@ -1,0 +1,8 @@
+Bienvenue sur MTN XTRATIME. Empruntez jusqu'a XXXX FCFA:
+1:XXXX FCFA
+2:XXXX FCFA
+3:Plus de credit
+4:Pack free
+5:Pack Internet
+6:AUTO XTRATIME
+7:Plus d'infos

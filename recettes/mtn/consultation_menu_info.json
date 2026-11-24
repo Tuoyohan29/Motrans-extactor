@@ -1,0 +1,13 @@
+{
+  "nom": "mtn_155_info",
+  "operateur": "mtn",
+  "description": "Lecture seule : menu XTRATIME puis option 7 (Plus d'infos), annulation. A REVOIR : le garde-fou du banc refuse ce menu (mots 'emprunt'/'xtratime'). Sert de modele de format.",
+  "etapes": [
+    {"composer": "*155#"},
+    {"attendre": "XTRATIME", "delai": 20},
+    {"repondre": "7"},
+    {"attendre": ".+", "delai": 20},
+    {"annuler": true}
+  ],
+  "notes": "{PIN} est reserve aux recettes de production (phase E1+) ; le banc E0 le refuse."
+}

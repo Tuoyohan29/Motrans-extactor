@@ -1,0 +1,10 @@
+{
+  "nom": "mtn_124_invalide",
+  "operateur": "mtn",
+  "description": "*124# renvoie 'Probleme de connexion ou code IHM non valide' sur MTN CI (24/11/2026) : un seul ecran, bouton OK.",
+  "etapes": [
+    {"composer": "*124#"},
+    {"attendre": "code IHM non valide|Probl", "delai": 20},
+    {"annuler": true}
+  ]
+}
