@@ -1,0 +1,2 @@
+﻿- 24/11/2026 ordre 004 : notifications Wave (
+otif/), heartbeatIntervalSec applique. Commit git : git -c user.name=Affoue -c user.email=affoue@motrans.local. Build : Start-Process cmd /c .\gradlew.bat ... > %TEMP%\b004.log (le bash du harnais perd les jobs). adb : C:/Users/lapep/Android/Sdk/platform-tools/adb.exe. Listener activable par adb (settings secure enabled_notification_listeners). Reste : paiement reel de 1 F par le Patron.
