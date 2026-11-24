@@ -33,7 +33,7 @@ SCENARIOS = {
             "nom": "mtn_124_consultation",
             "etapes": [
                 {"composer": "*124#"},
-                {"attendre": ".+", "delai": 25},
+                {"attendre": "IHM|Probl|non valide", "delai": 25},
                 {"annuler": True},
             ],
         },
@@ -163,7 +163,9 @@ def main():
     parser.add_argument("--stop-after", type=int, default=None)
     parser.add_argument("--log", default="fake_central.log")
     args = parser.parse_args()
-    scenario = None if args.scenario == "aucun" else SCENARIOS[args.scenario]
+    scenario = None if args.scenario == "aucun" else dict(SCENARIOS[args.scenario])
+    if scenario:
+        scenario["operationId"] += time.strftime("-%H%M%S")  # unique : une operation deja traitee n'est jamais rejouee
     STATE = State(scenario, args.stop_after, args.log)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     STATE.log(f"faux central sur 127.0.0.1:{args.port}, scenario={args.scenario}, extracteur={EXTRACTOR}")

@@ -18,6 +18,7 @@ class UssdAccessibilityService : AccessibilityService() {
     )
     private val sendWords = listOf("send", "envoyer", "ok", "valider", "repondre", "répondre")
     private val cancelWords = listOf("cancel", "annuler", "ignorer", "fermer", "dismiss")
+    private val progressRegex = Regex("^\\s*(USSD code running|Ex[ée]cution du code USSD|Running USSD code|Code USSD en cours)", RegexOption.IGNORE_CASE)
 
     override fun onServiceConnected() {
         UssdController.service = this
@@ -52,6 +53,8 @@ class UssdAccessibilityService : AccessibilityService() {
         val root = rootInActiveWindow ?: return
         val message = extractMessage(root)
         if (message.isBlank()) return
+        // Ecran d'attente du systeme (pas une reponse de l'operateur) : ignore.
+        if (progressRegex.containsMatchIn(message)) return
         val hasInput = findEditable(root) != null
         UssdController.onScreen(message, hasInput)
     }
@@ -69,7 +72,9 @@ class UssdAccessibilityService : AccessibilityService() {
 
     fun dismissDialog() {
         val root = rootInActiveWindow ?: return
-        if (!clickButton(root, cancelWords)) performGlobalAction(GLOBAL_ACTION_BACK)
+        if (!clickButton(root, cancelWords) && !clickButton(root, listOf("ok"), exact = true)) {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+        }
     }
 
     private fun extractMessage(root: AccessibilityNodeInfo): String {
@@ -89,12 +94,12 @@ class UssdAccessibilityService : AccessibilityService() {
         return found
     }
 
-    private fun clickButton(root: AccessibilityNodeInfo, words: List<String>): Boolean {
+    private fun clickButton(root: AccessibilityNodeInfo, words: List<String>, exact: Boolean = false): Boolean {
         var clicked = false
         traverse(root) { node ->
             if (clicked || !node.isClickable) return@traverse
             val label = node.text?.toString()?.lowercase().orEmpty()
-            if (words.any { label == it || label.contains(it) }) {
+            if (words.any { label == it || (!exact && label.contains(it)) }) {
                 clicked = node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
         }
