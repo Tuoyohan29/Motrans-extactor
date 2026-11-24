@@ -24,11 +24,13 @@ class BridgeForegroundService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var lastText = ""
 
+
     override fun onCreate() {
         super.onCreate()
         Agent.init(this)
+        running = true
         createChannel()
-        val notification = buildNotification(Agent.summary())
+        val notification = buildNotification(statusText())
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
@@ -44,6 +46,7 @@ class BridgeForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        running = false
         Agent.onStateChanged = null
         loop?.stop()
         server?.stop()
@@ -53,8 +56,17 @@ class BridgeForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun statusText(): String {
+        val res = when (UiState.etat()) {
+            Etat.ON -> R.string.notif_text
+            Etat.OFF -> R.string.notif_text_stop
+            Etat.BAD -> R.string.notif_text_bad
+        }
+        return getString(res, Agent.outbox.size)
+    }
+
     private fun updateNotification() {
-        val text = Agent.summary()
+        val text = statusText()
         if (text == lastText) return
         lastText = text
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, buildNotification(text))
@@ -65,9 +77,7 @@ class BridgeForegroundService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.notif_title))
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(getString(R.string.notif_title) + " — " + text)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentIntent(open)
             .setOngoing(true)
@@ -83,6 +93,7 @@ class BridgeForegroundService : Service() {
     companion object {
         private const val CHANNEL_ID = "bridge"
         private const val NOTIF_ID = 1
+        @Volatile var running = false
 
         fun start(context: Context) {
             context.startForegroundService(Intent(context, BridgeForegroundService::class.java))

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MoTrans USSD Bridge</string>
+    <string name="app_name">MoTrans Extracteur</string>
     <string name="accessibility_label">MoTrans USSD Bridge (lecture des menus USSD)</string>
-    <string name="section_settings">Réglage (une seule fois)</string>
+    <string name="section_settings">Réglage</string>
     <string name="hint_url">URL du serveur (https://…)</string>
     <string name="hint_id">Identifiant de l\'extracteur (EXT-01)</string>
     <string name="hint_token">Jeton</string>
@@ -10,17 +10,38 @@
     <string name="pin_saved">PIN : enregistré dans le Keystore ✓ (saisir un nouveau pour le remplacer)</string>
     <string name="pin_missing">PIN : non enregistré</string>
     <string name="btn_save">Enregistrer</string>
-    <string name="btn_start">Démarrer l\'agent</string>
-    <string name="btn_stop">Arrêter l\'agent</string>
-    <string name="btn_accessibility">Activer l\'accessibilité</string>
     <string name="btn_battery">Batterie : ne pas optimiser</string>
-    <string name="status_full">Agent : %1$s\nAccessibilité : %2$s\nDernier battement : %3$s\nFile d\'envoi : %4$d</string>
-    <string name="a11y_on">activée ✓</string>
-    <string name="a11y_off">désactivée (menus USSD indisponibles)</string>
     <string name="hint">Garder ce téléphone dédié à l\'Extracteur. Le PIN reste sur le téléphone (Keystore) et n\'est inséré qu\'à l\'étape {PIN}.</string>
-    <string name="notif_title">MoTrans agent</string>
+    <string name="notif_title">MoTrans</string>
     <string name="channel_name">Agent USSD</string>
     <string name="saved">Réglage enregistré</string>
     <string name="notif_label">MoTrans (lecture des notifications de paiement)</string>
-    <string name="btn_notif">Activer la lecture des notifications</string>
+
+    <string name="logo">MoTrans</string>
+    <string name="logo_sub">Extracteur</string>
+    <string name="lbl_beat">Dernier battement</string>
+    <string name="lbl_queue">File d\'envoi</string>
+    <string name="lbl_op">Opération</string>
+    <string name="op_none">Aucune</string>
+    <string name="beat_none">—</string>
+    <string name="beat_ago">il y a %1$d s</string>
+    <string name="etat_on">En service</string>
+    <string name="etat_off">Arrêté</string>
+    <string name="etat_bad">Problème</string>
+    <string name="detail_off">L\'agent ne travaille pas</string>
+    <string name="detail_setup">Réglage à faire</string>
+    <string name="detail_a11y">Accessibilité désactivée : menus USSD illisibles</string>
+    <string name="detail_offline">Le serveur ne répond pas</string>
+    <string name="detail_ok">Prêt, en attente d\'opération</string>
+    <string name="reglage_ok">✓ enregistré</string>
+    <string name="reglage_todo">à remplir</string>
+    <string name="btn_go">Démarrer</string>
+    <string name="btn_halt">Arrêter</string>
+    <string name="a11y_btn_ok">Accessibilité ✓</string>
+    <string name="a11y_btn_todo">Activer l\'accessibilité</string>
+    <string name="notif_btn_ok">Notifications Wave ✓</string>
+    <string name="notif_btn_todo">Activer les notifications Wave</string>
+    <string name="notif_text">en service · %1$d en attente</string>
+    <string name="notif_text_stop">arrêté · %1$d en attente</string>
+    <string name="notif_text_bad">problème · %1$d en attente</string>
 </resources>

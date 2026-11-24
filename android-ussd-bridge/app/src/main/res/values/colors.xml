@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette MoTrans « Affiche » (motrans3.css) -->
+    <color name="papier">#F5F1E6</color>
+    <color name="papier2">#EBE5D4</color>
+    <color name="papier3">#DDD5BE</color>
+    <color name="noir">#0A0D0B</color>
+    <color name="gris">#586059</color>
+    <color name="vert">#14C76D</color>
+    <color name="vert_fonce">#0A8F4C</color>
+    <color name="vert_pale">#D7F5E4</color>
+    <color name="piment">#FF5A36</color>
+    <color name="piment_pale">#FFD9CF</color>
+    <color name="gris_voyant">#8D968F</color>
+</resources>

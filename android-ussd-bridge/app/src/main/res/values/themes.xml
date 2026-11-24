@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.MotransUssdBridge" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.MotransUssdBridge" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/noir</item>
+        <item name="colorOnPrimary">@color/papier</item>
+        <item name="colorPrimaryContainer">@color/vert_pale</item>
+        <item name="colorOnPrimaryContainer">@color/noir</item>
+        <item name="colorSecondary">@color/vert</item>
+        <item name="colorOnSecondary">@color/noir</item>
+        <item name="colorError">@color/piment</item>
+        <item name="colorOnError">@color/noir</item>
+        <item name="colorSurface">@color/papier</item>
+        <item name="colorOnSurface">@color/noir</item>
+        <item name="colorSurfaceVariant">@color/papier2</item>
+        <item name="colorOnSurfaceVariant">@color/gris</item>
+        <item name="colorOutline">@color/noir</item>
+        <item name="android:colorBackground">@color/papier</item>
+        <item name="android:statusBarColor">@color/papier</item>
+        <item name="android:navigationBarColor">@color/papier</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>
