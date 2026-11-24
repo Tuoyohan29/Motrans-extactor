@@ -21,4 +21,6 @@
     <string name="notif_title">MoTrans agent</string>
     <string name="channel_name">Agent USSD</string>
     <string name="saved">Réglage enregistré</string>
+    <string name="notif_label">MoTrans (lecture des notifications de paiement)</string>
+    <string name="btn_notif">Activer la lecture des notifications</string>
 </resources>

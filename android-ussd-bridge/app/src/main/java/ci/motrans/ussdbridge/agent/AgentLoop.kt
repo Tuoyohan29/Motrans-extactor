@@ -56,7 +56,7 @@ class AgentLoop(private val context: Context) {
             try {
                 val c = client()
                 if (c != null) {
-                    if (System.currentTimeMillis() - lastBeat >= HEARTBEAT_MS) {
+                    if (System.currentTimeMillis() - lastBeat >= Agent.heartbeatMs) {
                         lastBeat = System.currentTimeMillis()
                         heartbeat(c)
                     }
@@ -123,6 +123,10 @@ class AgentLoop(private val context: Context) {
             return
         }
         Agent.lastHeartbeatOk = System.currentTimeMillis()
+        Agent.heartbeatMs = intervalMs(reply.optInt("heartbeatIntervalSec", 0))
+        ci.motrans.ussdbridge.notif.NotificationFilter.packagesFrom(
+            reply.optJSONArray("notificationPackages") ?: reply.optJSONArray("allowedPackages"),
+        )?.let { Agent.allowedPackages = it }
         if (reply.optBoolean("stop", false) && !Agent.store.stopped) {
             Log.w(tag, "arret d'urgence recu du serveur")
             Agent.store.stopped = true
@@ -331,7 +335,9 @@ class AgentLoop(private val context: Context) {
     }
 
     companion object {
-        const val HEARTBEAT_MS = 15_000L
         const val POLL_MS = 5_000L
+
+        // Intervalle serveur en secondes -> ms ; absent ou hors 5..600 s : defaut 30 s.
+        fun intervalMs(sec: Int): Long = if (sec in 5..600) sec * 1000L else 30_000L
     }
 }

@@ -38,6 +38,11 @@ object Agent {
     val smsDuringOperation = AtomicInteger(0)
     val smsIds = java.util.Collections.synchronizedList(mutableListOf<String>())
 
+    // Paquets de notification autorises (venus du serveur, Wave Business par defaut).
+    @Volatile var allowedPackages: Set<String> = ci.motrans.ussdbridge.notif.NotificationFilter.DEFAULT_PACKAGES
+    // Intervalle de heartbeat impose par le serveur (defaut 30 s).
+    @Volatile var heartbeatMs: Long = 30_000L
+
     const val LATE_SMS_GRACE_MS = 120_000L
 
     @Synchronized
