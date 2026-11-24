@@ -5,6 +5,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
+import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import java.util.concurrent.LinkedBlockingQueue
@@ -51,10 +54,10 @@ object UssdController {
             queue = LinkedBlockingQueue()
             lastPushed = null
             return if (service != null) {
-                dial(context, code)
+                dial(context, code, simSlot)
                 await(timeoutMs)
             } else {
-                sendViaTelephony(context, code, timeoutMs)
+                sendViaTelephony(context, code, simSlot, timeoutMs)
             }
         } catch (error: Exception) {
             Log.e(TAG, "start", error)
@@ -74,6 +77,9 @@ object UssdController {
         return await(timeoutMs)
     }
 
+    // Prochain ecran (le dernier n'est pas rejoue).
+    fun awaitNext(timeoutMs: Long): UssdScreen = await(timeoutMs)
+
     fun cancel() {
         service?.dismissDialog()
         queue = null
@@ -84,15 +90,42 @@ object UssdController {
         return screen ?: UssdScreen(UssdStatus.TIMEOUT, null, "pas de reponse de l'operateur")
     }
 
-    private fun dial(context: Context, code: String) {
+    // Identifiant d'abonnement de la puce (0 = SIM 1, 1 = SIM 2), ou null.
+    @android.annotation.SuppressLint("MissingPermission")
+    fun subscriptionId(context: Context, simSlot: Int?): Int? {
+        if (simSlot == null) return null
+        return try {
+            val sm = context.getSystemService(SubscriptionManager::class.java)
+            sm.getActiveSubscriptionInfoForSimSlotIndex(simSlot)?.subscriptionId
+        } catch (e: SecurityException) {
+            null
+        }
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun phoneAccountFor(context: Context, simSlot: Int?): PhoneAccountHandle? {
+        val subId = subscriptionId(context, simSlot) ?: return null
+        return try {
+            val telecom = context.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+            val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+            telecom.callCapablePhoneAccounts.firstOrNull { tm.getSubscriptionId(it) == subId }
+        } catch (e: SecurityException) {
+            null
+        }
+    }
+
+    private fun dial(context: Context, code: String, simSlot: Int?) {
         val uri = Uri.fromParts("tel", code, null)
         val intent = Intent(Intent.ACTION_CALL, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        phoneAccountFor(context, simSlot)?.let { intent.putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it) }
         context.startActivity(intent)
     }
 
     // Repli sans accessibilite : une requete, une reponse (menus non geres).
-    private fun sendViaTelephony(context: Context, code: String, timeoutMs: Long): UssdScreen {
-        val manager = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+    private fun sendViaTelephony(context: Context, code: String, simSlot: Int?, timeoutMs: Long): UssdScreen {
+        val base = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        val subId = subscriptionId(context, simSlot)
+        val manager = if (subId != null) base.createForSubscriptionId(subId) else base
         val result = LinkedBlockingQueue<UssdScreen>(1)
         val handler = Handler(Looper.getMainLooper())
         val callback = object : TelephonyManager.UssdResponseCallback() {

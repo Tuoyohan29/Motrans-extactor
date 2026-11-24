@@ -3,41 +3,77 @@ package ci.motrans.ussdbridge
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
+import ci.motrans.ussdbridge.agent.Agent
+import ci.motrans.ussdbridge.agent.AgentLoop
 import ci.motrans.ussdbridge.http.BridgeHttpServer
 
-// Garde la passerelle HTTP vivante en tache de fond (notification permanente).
+// Service au premier plan : garde l'agent (client du serveur) et la passerelle locale
+// /health vivants, avec une notification d'etat.
 class BridgeForegroundService : Service() {
     private var server: BridgeHttpServer? = null
+    private var loop: AgentLoop? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var lastText = ""
 
     override fun onCreate() {
         super.onCreate()
+        Agent.init(this)
         createChannel()
-        startForeground(NOTIF_ID, buildNotification())
-        server = BridgeHttpServer(applicationContext).also { it.start() }
+        val notification = buildNotification(Agent.summary())
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(NOTIF_ID, notification)
+        }
+        wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "motrans:agent").also { it.acquire() }
+        server = BridgeHttpServer(applicationContext).also { runCatching { it.start() } }
+        Agent.onStateChanged = { updateNotification() }
+        loop = AgentLoop(applicationContext).also { it.start() }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     override fun onDestroy() {
+        Agent.onStateChanged = null
+        loop?.stop()
         server?.stop()
-        server = null
+        wakeLock?.let { if (it.isHeld) it.release() }
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun buildNotification(): Notification =
-        NotificationCompat.Builder(this, CHANNEL_ID)
+    private fun updateNotification() {
+        val text = Agent.summary()
+        if (text == lastText) return
+        lastText = text
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, buildNotification(text))
+    }
+
+    private fun buildNotification(text: String): Notification {
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notif_title))
-            .setContentText(getString(R.string.notif_text, Config.port(this)))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setSmallIcon(R.drawable.ic_launcher)
+            .setContentIntent(open)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .build()
+    }
 
     private fun createChannel() {
         val channel = NotificationChannel(CHANNEL_ID, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW)

@@ -2,15 +2,23 @@
 <resources>
     <string name="app_name">MoTrans USSD Bridge</string>
     <string name="accessibility_label">MoTrans USSD Bridge (lecture des menus USSD)</string>
-    <string name="bridge_url">Passerelle : http://127.0.0.1:%1$d</string>
-    <string name="status_line">Service d\'accessibilité : %1$s</string>
-    <string name="a11y_on">activé ✓</string>
-    <string name="a11y_off">désactivé (menus USSD indisponibles)</string>
-    <string name="btn_start">Démarrer la passerelle</string>
-    <string name="btn_stop">Arrêter la passerelle</string>
+    <string name="section_settings">Réglage (une seule fois)</string>
+    <string name="hint_url">URL du serveur (https://…)</string>
+    <string name="hint_id">Identifiant de l\'extracteur (EXT-01)</string>
+    <string name="hint_token">Jeton</string>
+    <string name="hint_pin">PIN du téléphone (jamais envoyé)</string>
+    <string name="pin_saved">PIN : enregistré dans le Keystore ✓ (saisir un nouveau pour le remplacer)</string>
+    <string name="pin_missing">PIN : non enregistré</string>
+    <string name="btn_save">Enregistrer</string>
+    <string name="btn_start">Démarrer l\'agent</string>
+    <string name="btn_stop">Arrêter l\'agent</string>
     <string name="btn_accessibility">Activer l\'accessibilité</string>
-    <string name="hint">Garder ce téléphone dédié à l\'Extracteur.\nUSSD_BACKEND=http côté Extracteur.</string>
-    <string name="notif_title">MoTrans USSD Bridge</string>
-    <string name="notif_text">Passerelle active sur 127.0.0.1:%1$d</string>
-    <string name="channel_name">Passerelle USSD</string>
+    <string name="btn_battery">Batterie : ne pas optimiser</string>
+    <string name="status_full">Agent : %1$s\nAccessibilité : %2$s\nDernier battement : %3$s\nFile d\'envoi : %4$d</string>
+    <string name="a11y_on">activée ✓</string>
+    <string name="a11y_off">désactivée (menus USSD indisponibles)</string>
+    <string name="hint">Garder ce téléphone dédié à l\'Extracteur. Le PIN reste sur le téléphone (Keystore) et n\'est inséré qu\'à l\'étape {PIN}.</string>
+    <string name="notif_title">MoTrans agent</string>
+    <string name="channel_name">Agent USSD</string>
+    <string name="saved">Réglage enregistré</string>
 </resources>
