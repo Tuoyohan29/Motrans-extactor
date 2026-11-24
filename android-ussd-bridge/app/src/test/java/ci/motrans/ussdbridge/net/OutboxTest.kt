@@ -15,15 +15,15 @@ class OutboxTest {
         (1..4).forEach { box.enqueue("events", JSONObject().put("seq", it)) }
         val seen = mutableListOf<Int>()
         var fail = true
-        val sent = box.flush { _, body ->
+        val sent = box.flush(Transport { _, body ->
             val seq = JSONObject(body).getInt("seq")
             if (seq == 3 && fail) SendResult.Retry else { seen += seq; SendResult.Ok }
-        }
+        })
         assertEquals(2, sent)
         assertEquals(listOf(1, 2), seen)
         assertEquals(2, box.size)
         fail = false
-        box.flush { _, body -> seen += JSONObject(body).getInt("seq"); SendResult.Ok }
+        box.flush(Transport { _, body -> seen += JSONObject(body).getInt("seq"); SendResult.Ok })
         assertEquals(listOf(1, 2, 3, 4), seen) // jamais de saut ni de desordre
         assertEquals(0, box.size)
     }
@@ -38,7 +38,7 @@ class OutboxTest {
         val again = Outbox(file)
         assertEquals(2, again.size)
         val paths = mutableListOf<String>()
-        again.flush { path, _ -> paths += path; SendResult.Ok }
+        again.flush(Transport { path, _ -> paths += path; SendResult.Ok })
         assertEquals(listOf("events", "operations/OP-1/result"), paths)
         assertEquals(0, Outbox(file).size)
     }
@@ -54,7 +54,7 @@ class OutboxTest {
         val box = Outbox(tmp())
         box.enqueue("events", JSONObject())
         val dropped = mutableListOf<Int>()
-        box.flush({ _, _ -> SendResult.Drop(422) }) { _, code -> dropped += code }
+        box.flush(Transport { _, _ -> SendResult.Drop(422) }) { _, code -> dropped += code }
         assertEquals(listOf(422), dropped)
         assertEquals(0, box.size)
     }

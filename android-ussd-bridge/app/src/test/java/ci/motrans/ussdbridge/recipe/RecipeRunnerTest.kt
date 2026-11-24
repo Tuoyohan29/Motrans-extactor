@@ -47,7 +47,7 @@ class RecipeRunnerTest {
 
     @Test
     fun repereRemplaceParLesChampsDeLOperation() {
-        val port = FakePort(mutableListOf(menu("Menu"), menu("Numero ?"), menu("Montant ?")))
+        val port = FakePort(mutableListOf(menu("Menu"), menu("Numero ?"), menu("Montant ?"), menu("Confirmer ?")))
         val out = RecipeRunner(port, { null }, Recorder()).run(
             op(),
             recipe(

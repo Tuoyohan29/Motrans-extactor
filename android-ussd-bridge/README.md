@@ -1,5 +1,28 @@
 # MoTrans USSD Bridge (application Android compagnon)
 
+> **E1 (v0.2.0) : l'appli est maintenant l'agent complet, sans Termux** (décisions X3/X4).
+> Elle parle directement au serveur central (`docs/PROTOCOLE.md`) : battement de cœur toutes
+> les 15 s, `GET operations/next` quand elle est libre (une opération à la fois), événements
+> et bilan renvoyés via une **file locale persistante** (ordre conservé, `eventId` unique,
+> reprise après coupure). Réglage une seule fois à l'écran : URL, identifiant, jeton et PIN,
+> chiffrés par une clé du **Android Keystore**. Le PIN n'est jamais affiché, envoyé ni
+> journalisé : il n'est inséré qu'à l'étape `{PIN}` d'une recette.
+>
+> - **Recette** : fournie par le serveur dans `operation.recipe` (ou `parameters.recipe`),
+>   mêmes étapes que `recettes/*.json` : `composer`, `attendre` (expression régulière, `delai`),
+>   `repondre` (repères `{beneficiary}`, `{amount}`, `{param.X}`, `{PIN}`), `annuler`.
+>   Sans recette : `ussdCode` (+ `parameters.steps`) puis annulation. L'appli envoie le
+>   **texte brut** de chaque écran ; elle ne décide jamais du succès.
+> - **SMS** : réception en direct (`RECEIVE_SMS`), texte brut envoyé en `SMS_RECEIVED`.
+> - **Double SIM** : `parameters.simSlot` (0 ou 1) → `createForSubscriptionId` / compte d'appel.
+> - **Robustesse** : service au premier plan + notification d'état, démarrage au boot,
+>   arrêt d'urgence (`{"stop": true}` dans la réponse au heartbeat, persistant), reprise d'une
+>   opération interrompue par un redémarrage (bilan `INTERRUPTED`, jamais de relance).
+> - **Test** : `python tools/fake_central_e1.py` + `adb reverse tcp:8080 tcp:8080`
+>   (URL `http://127.0.0.1:8080`, identifiant `EXT-TEST`, jeton `test-token`).
+> - La passerelle locale `127.0.0.1:8765` (`/health`, `/ussd/*`) reste disponible pour le banc E0.
+> - Le build exige un `local.properties` (`sdk.dir=...`) ; `gradle test` lance les tests unitaires.
+
 Passerelle locale qui donne à l'Extracteur ce que Termux ne sait pas faire : **lire la
 réponse USSD de l'opérateur** et **naviguer dans les menus**. Elle expose le contrat
 `USSD_BACKEND=http` décrit dans [`../docs/PROTOCOLE.md`](../docs/PROTOCOLE.md).

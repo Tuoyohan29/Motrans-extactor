@@ -188,3 +188,20 @@ Contrat attendu d'une application Android compagnon (sur le même téléphone, �
 `status` : `WAITING_INPUT` (menu ou saisie attendue), `COMPLETED`, `TIMEOUT`, `FAILED`.
 Si `/ussd/start` est injoignable, l'opération est `NOT_EXECUTED` ; s'il ne répond pas à temps,
 la session est notée `TIMEOUT` (le code a peut-être été composé).
+
+## Extension E1 : agent Android (X3/X4)
+
+L'appli Android parle directement au Central (plus de Termux). Ajouts au contrat :
+
+- **Recette** : l'opération porte `recipe` (ou `parameters.recipe`) :
+  `{"nom": "...", "etapes": [{"composer": "*155#"}, {"attendre": "regex", "delai": 20},
+  {"repondre": "{beneficiary}"}, {"annuler": true}]}`. `{PIN}` n'existe que sur le téléphone
+  (Android Keystore) et n'est inséré qu'à l'étape qui le cite. Sans `recipe`, l'agent compose
+  `ussdCode`, lit l'écran, rejoue `parameters.steps` puis annule.
+- **Texte brut** : `USSD_RESPONSE.payload.response.text` et `result.ussd.transcript[].text`
+  contiennent l'écran tel qu'affiché ; l'analyse se fait au Central.
+- **Arrêt d'urgence** : la réponse du Central à `heartbeat` peut contenir `{"stop": true}` ;
+  l'agent annule la session USSD, passe en `ERROR` (« arret d'urgence ») et ne prend plus
+  d'opération jusqu'à une relance manuelle sur le téléphone.
+- `deviceInfo.ussdBackend` vaut `android`. Un redémarrage de l'appli pendant une opération
+  donne un bilan `INTERRUPTED` (`ussdSent: null`) : ne pas relancer sans vérification.
