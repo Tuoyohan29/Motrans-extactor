@@ -9,3 +9,4 @@
 - Le telephone SM-A032F est verrouille par un code (screencap vide, keyguard) : sans deverrouillage par le Patron, pas de test sur appareil. Ne pas deviner le code. Apres reinstall, l'accessibilite de l'appli est a reactiver a la main.
 - Bash du harnais : un gros heredoc `<<'EOF'` avec des apostrophes a plante ; utiliser l'outil Write pour les fichiers.
 - 24/11/2026 ordre 005 design : theme Material3 papier/encre/vert, UiState.kt, adb = C:/Users/lapep/Android/Sdk/platform-tools/adb.exe. Pour le vert : faux central --scenario aucun + adb reverse tcp:8080. Ne pas garder de capture du volet de notifications (messages prives).
+- 25/11/2026 ordre 006 : module wave_historique/ (adb PC, lecture seule), commit 0fffffc. Tests : python SANS -I (-I retire le cwd) ; lancement reel : py -I -X utf8 wave_historique. Pas encore teste sur vrai telephone. Commit : git -c user.name/email = Affoue (identite non configuree).
