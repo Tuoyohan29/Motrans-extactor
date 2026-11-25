@@ -222,3 +222,22 @@ Tests (40, dont un bout-en-bout Extracteur → fausse passerelle `http`) :
 ```bash
 python -m unittest discover -s tests -t .
 ```
+
+## Lecteur de l'historique Wave Business par USB (`wave_historique/`)
+
+Un téléphone dédié, branché au PC, ouvert sur Wave Business. Toutes les 60 s le PC (via adb) réveille
+l'écran, rafraîchit l'accueil, ouvre chaque paiement nouveau (détail : ID de transaction, date, frais),
+revient par la touche retour, puis envoie le texte brut au serveur (`POST /extractors/:id/events`,
+`type: "wave_history"`). **Lecture seule** : jamais d'appui sur Rembourser, Partager ni un bouton d'argent ;
+avant chaque geste, l'activité au premier plan doit être `com.wave.business/…` attendue, sinon arrêt + alerte.
+Aucun code n'est jamais saisi (écran verrouillé ou `RestrictedLockScreenActivity` persistant = alerte).
+
+- **Branchement** : câble USB, débogage USB activé, `adb devices` doit lister l'appareil, écran déverrouillé
+  une fois, Wave Business ouvert sur l'accueil. Ne pas utiliser un téléphone qui porte d'autres comptes sensibles.
+- **Configuration** : `.env` (mêmes `CENTRAL_URL`, `EXTRACTOR_TOKEN`, `EXTRACTOR_ID` que l'appli) ; facultatif
+  `WAVE_INTERVAL` (60), `WAVE_ADB` (chemin adb), `WAVE_STATE` (clés déjà envoyées, anti-doublon).
+- **Lancement** (racine du dépôt) : `py -I -X utf8 wave_historique` ; `--once` pour un seul cycle.
+- **Arrêt** : Ctrl+C, ou arrêt demandé par le serveur via le battement.
+- **Tests** : `python -X utf8 -m unittest tests.test_wave_historique` (dumps dans `tests/fixtures/wave_history_*.xml`,
+  serveur `tools/fake_central_e1.py`).
+- **Format d'une entrée lue** : voir le rapport 006 (payload `source`, `key`, `text`, `entry`, `detail`).

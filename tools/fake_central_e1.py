@@ -140,8 +140,8 @@ class Handler(BaseHTTPRequestHandler):
             dup = eid in STATE.event_ids
             STATE.event_ids.add(eid)
             payload = json.dumps(data.get("payload"), ensure_ascii=False)
-            if len(payload) > 400:
-                payload = payload[:400] + "..."
+            if len(payload) > 2000:
+                payload = payload[:2000] + "..."
             STATE.log(
                 f"EVENT seq={data.get('seq')} {data.get('type')} op={data.get('operationId')} "
                 f"id={str(eid)[:8]}{' (doublon ignore)' if dup else ''} payload={payload}"
