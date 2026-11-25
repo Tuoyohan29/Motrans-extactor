@@ -8,11 +8,24 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "ci.motrans.ussdbridge"
         minSdk = 26
         targetSdk = 34
         versionCode = 2
         versionName = "0.2.0"
+    }
+
+    // Deux APK du meme code : cabine (USSD/SMS) et wave (lecture Wave Business seule).
+    flavorDimensions += "role"
+    productFlavors {
+        create("cabine") {
+            dimension = "role"
+            applicationId = "ci.motrans.ussdbridge"
+        }
+        create("wave") {
+            dimension = "role"
+            applicationId = "ci.motrans.ussdbridge.wave"
+            versionNameSuffix = "-wave"
+        }
     }
 
     buildTypes {

@@ -14,12 +14,10 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import ci.motrans.ussdbridge.agent.Agent
 import ci.motrans.ussdbridge.agent.AgentLoop
-import ci.motrans.ussdbridge.http.BridgeHttpServer
 
 // Service au premier plan : garde l'agent (client du serveur) et la passerelle locale
 // /health vivants, avec une notification d'etat.
 class BridgeForegroundService : Service() {
-    private var server: BridgeHttpServer? = null
     private var loop: AgentLoop? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var lastText = ""
@@ -38,7 +36,6 @@ class BridgeForegroundService : Service() {
         }
         wakeLock = (getSystemService(Context.POWER_SERVICE) as PowerManager)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "motrans:agent").also { it.acquire() }
-        server = BridgeHttpServer(applicationContext).also { runCatching { it.start() } }
         Agent.onStateChanged = { updateNotification() }
         loop = AgentLoop(applicationContext).also { it.start() }
     }
@@ -49,7 +46,6 @@ class BridgeForegroundService : Service() {
         running = false
         Agent.onStateChanged = null
         loop?.stop()
-        server?.stop()
         wakeLock?.let { if (it.isHeld) it.release() }
         super.onDestroy()
     }

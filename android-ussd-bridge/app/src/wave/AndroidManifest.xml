@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Variante wave : ni CALL_PHONE, ni SMS, ni USSD. Notifications + historique Wave Business. -->
+    <queries>
+        <package android:name="com.wave.business" />
+    </queries>
+
+    <application>
+        <!-- Lecture des notifications de paiement (Wave Business), activation une fois dans les reglages. -->
+        <service
+            android:name=".notif.PaymentNotificationListener"
+            android:exported="false"
+            android:label="@string/notif_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Accessibilite limitee a com.wave.business : lit l'historique (lecture seule). -->
+        <service
+            android:name=".wave.WaveAccessibilityService"
+            android:exported="false"
+            android:label="@string/accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+    </application>
+</manifest>

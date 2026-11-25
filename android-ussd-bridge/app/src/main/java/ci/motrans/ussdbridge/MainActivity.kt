@@ -17,7 +17,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ci.motrans.ussdbridge.agent.Agent
 import ci.motrans.ussdbridge.databinding.ActivityMainBinding
-import ci.motrans.ussdbridge.ussd.UssdController
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
@@ -41,7 +40,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnSave.setOnClickListener { save() }
         binding.reglageEntete.setOnClickListener { setReglageOuvert(binding.reglageCorps.visibility != View.VISIBLE) }
-        setReglageOuvert(!(Agent.store.configured && Agent.store.hasPin()))
+        setReglageOuvert(!(Agent.store.configured && (!Variant.needsPin || Agent.store.hasPin())))
+        if (!Variant.needsPin) { binding.pinLayout.visibility = View.GONE; binding.pinState.visibility = View.GONE }
+        if (!Variant.usesNotifications) binding.btnNotif.visibility = View.GONE
         binding.btnToggle.setOnClickListener {
             if (isOn()) {
                 Agent.store.stopped = true
@@ -89,7 +90,7 @@ class MainActivity : AppCompatActivity() {
         binding.editToken.text?.clear()
         binding.editPin.text?.clear()
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
-        if (store.configured && store.hasPin()) setReglageOuvert(false)
+        if (store.configured && (!Variant.needsPin || store.hasPin())) setReglageOuvert(false)
         refresh()
     }
 
@@ -113,7 +114,7 @@ class MainActivity : AppCompatActivity() {
             when {
                 !Agent.store.configured -> R.string.detail_setup
                 etat == Etat.OFF -> R.string.detail_off
-                etat == Etat.BAD && !UssdController.accessibilityEnabled -> R.string.detail_a11y
+                etat == Etat.BAD && !Variant.accessibilityEnabled() -> R.string.detail_a11y
                 etat == Etat.BAD -> R.string.detail_offline
                 else -> R.string.detail_ok
             },
@@ -123,7 +124,7 @@ class MainActivity : AppCompatActivity() {
         binding.valQueue.text = Agent.outbox.size.toString()
         binding.valOp.text = Agent.currentOperation ?: getString(R.string.op_none)
 
-        val reglageOk = Agent.store.configured && Agent.store.hasPin()
+        val reglageOk = Agent.store.configured && (!Variant.needsPin || Agent.store.hasPin())
         binding.reglageEtat.setText(if (reglageOk) R.string.reglage_ok else R.string.reglage_todo)
         binding.pinState.setText(if (Agent.store.hasPin()) R.string.pin_saved else R.string.pin_missing)
 
@@ -131,15 +132,13 @@ class MainActivity : AppCompatActivity() {
         binding.btnToggle.setText(if (on) R.string.btn_halt else R.string.btn_go)
         binding.btnToggle.setBackgroundColor(ContextCompat.getColor(this, if (on) R.color.noir else R.color.vert))
         binding.btnToggle.setTextColor(ContextCompat.getColor(this, if (on) R.color.papier else R.color.noir))
-        binding.btnAccessibility.setText(if (UssdController.accessibilityEnabled) R.string.a11y_btn_ok else R.string.a11y_btn_todo)
+        binding.btnAccessibility.setText(if (Variant.accessibilityEnabled()) R.string.a11y_btn_ok else R.string.a11y_btn_todo)
         val notifOk = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         binding.btnNotif.setText(if (notifOk) R.string.notif_btn_ok else R.string.notif_btn_todo)
     }
 
     private fun ensurePermissions() {
-        val needed = mutableListOf(
-            Manifest.permission.CALL_PHONE, Manifest.permission.READ_PHONE_STATE, Manifest.permission.RECEIVE_SMS,
-        )
+        val needed = Variant.runtimePermissions().toMutableList()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             needed.add(Manifest.permission.POST_NOTIFICATIONS)
         }

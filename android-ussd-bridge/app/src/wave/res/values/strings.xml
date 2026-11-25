@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MoTrans Wave</string>
+    <string name="accessibility_label">MoTrans Wave (lecture de l\'historique Wave Business, lecture seule)</string>
+    <string name="detail_a11y">Accessibilité désactivée : historique Wave illisible</string>
+</resources>

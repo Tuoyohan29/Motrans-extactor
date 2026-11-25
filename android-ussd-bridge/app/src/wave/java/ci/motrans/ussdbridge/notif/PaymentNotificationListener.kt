@@ -4,6 +4,7 @@ import android.app.Notification
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import ci.motrans.ussdbridge.agent.Agent
+import ci.motrans.ussdbridge.wave.WaveState
 
 // Lit les notifications de paiement (Wave Business). Ne touche jamais a la notification :
 // ni ouverture, ni effacement. Texte brut envoye au serveur dans la file persistante.
@@ -15,7 +16,7 @@ class PaymentNotificationListener : NotificationListenerService() {
         sbn ?: return
         Agent.init(this)
         if (!Agent.store.configured) return
-        if (!NotificationFilter.allowed(sbn.packageName, Agent.allowedPackages)) return
+        if (!NotificationFilter.allowed(sbn.packageName, WaveState.allowedPackages)) return
         val extras = sbn.notification.extras
         val payload = NotificationFilter.payload(
             sbn.packageName,

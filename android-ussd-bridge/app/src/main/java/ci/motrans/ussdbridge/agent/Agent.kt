@@ -38,8 +38,6 @@ object Agent {
     val smsDuringOperation = AtomicInteger(0)
     val smsIds = java.util.Collections.synchronizedList(mutableListOf<String>())
 
-    // Paquets de notification autorises (venus du serveur, Wave Business par defaut).
-    @Volatile var allowedPackages: Set<String> = ci.motrans.ussdbridge.notif.NotificationFilter.DEFAULT_PACKAGES
     // Intervalle de heartbeat impose par le serveur (defaut 30 s).
     @Volatile var heartbeatMs: Long = 30_000L
 
@@ -55,6 +53,9 @@ object Agent {
         meta = app.getSharedPreferences("agent_meta", Context.MODE_PRIVATE)
         ready = true
     }
+
+    fun isReady(): Boolean = ready
+    fun dataDir(): File = dir
 
     fun resultsDir(): File = File(dir, "results").also { it.mkdirs() }
 
@@ -77,9 +78,9 @@ object Agent {
             .format(Date(millis))
 
     // Construit et met en file un evenement (eventId unique, seq croissant).
-    fun event(type: String, operationId: String?, payload: JSONObject) {
+    fun event(type: String, operationId: String?, payload: JSONObject, eventId: String? = null) {
         val body = JSONObject()
-            .put("eventId", UUID.randomUUID().toString().replace("-", ""))
+            .put("eventId", eventId ?: UUID.randomUUID().toString().replace("-", ""))
             .put("extractorId", store.extractorId)
             .put("operationId", operationId ?: JSONObject.NULL)
             .put("type", type)
@@ -92,6 +93,9 @@ object Agent {
     fun result(operationId: String, body: JSONObject) {
         outbox.enqueue("operations/$operationId/result", body)
     }
+
+    // Petit stockage cle/valeur persistant pour les variantes (cles deja lues, dates d'alerte).
+    fun prefs(): android.content.SharedPreferences = meta
 
     fun changed() { onStateChanged?.invoke() }
 
