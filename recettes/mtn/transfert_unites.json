@@ -1,0 +1,19 @@
+{
+  "nom": "mtn_transfert_unites",
+  "operateur": "mtn",
+  "statut": "A_CONFIRMER_SUR_PUCE",
+  "description": "Transfert d'unites vers un autre numero (racine *105# citee en ligne). Ne jamais lancer sans plafond.",
+  "etapes": [
+    {"composer": "*105#"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{OPTION_TRANSFERT}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{NUMERO}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{MONTANT}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{PIN}"},
+    {"attendre": ".+", "delai": 20}
+  ],
+  "notes": "{PIN} injecte par l'appli depuis le Keystore, jamais journalise."
+}

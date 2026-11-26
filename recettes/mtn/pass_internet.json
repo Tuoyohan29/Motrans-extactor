@@ -1,0 +1,18 @@
+{
+  "nom": "mtn_pass_internet",
+  "operateur": "mtn",
+  "statut": "A_CONFIRMER_SUR_PUCE",
+  "description": "Pass internet via *156# (racine citee en ligne, non verifiee sur la puce faute de telephone branche). Numeros d'options a confirmer par l'explorateur.",
+  "etapes": [
+    {"composer": "*156#"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{OPTION_FORFAIT}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{OPTION_PASS}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "1"},
+    {"attendre": ".+", "delai": 20},
+    {"annuler": true}
+  ],
+  "notes": "Parametres remplis par le serveur. Jamais de PIN en clair dans les journaux."
+}

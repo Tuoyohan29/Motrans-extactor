@@ -1,0 +1,18 @@
+{
+  "nom": "mtn_pass_appel",
+  "operateur": "mtn",
+  "statut": "A_CONFIRMER_SUR_PUCE",
+  "description": "Pass appel via *123# (menu principal / souscriptions). Options a confirmer.",
+  "etapes": [
+    {"composer": "*123#"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{OPTION_APPEL}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "{OPTION_PASS}"},
+    {"attendre": ".+", "delai": 20},
+    {"repondre": "1"},
+    {"attendre": ".+", "delai": 20},
+    {"annuler": true}
+  ],
+  "notes": "Parametres remplis par le serveur."
+}
