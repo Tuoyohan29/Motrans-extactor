@@ -16,7 +16,7 @@ class SecureStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("secure_store", Context.MODE_PRIVATE)
 
     var serverUrl: String
-        get() = get("url")
+        get() = get("url").ifEmpty { ci.motrans.ussdbridge.BuildConfig.DEFAULT_SERVER_URL }
         set(v) = put("url", v.trim())
     var extractorId: String
         get() = get("id")

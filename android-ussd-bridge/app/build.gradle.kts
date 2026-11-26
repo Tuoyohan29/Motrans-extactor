@@ -29,7 +29,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Banc d'essai : pas d'URL en dur, a saisir dans l'appli.
+            buildConfigField("String", "DEFAULT_SERVER_URL", "\"\"")
+        }
         release {
+            buildConfigField("String", "DEFAULT_SERVER_URL", "\"https://motrans-api.vercel.app\"")
+            // Pas de cle release : signature debug (installable, non publiable sur le Play Store).
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -46,6 +53,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 
