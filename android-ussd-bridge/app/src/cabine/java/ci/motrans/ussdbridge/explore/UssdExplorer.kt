@@ -50,13 +50,19 @@ object ExploreGuard {
         val norm = normalize(text)
         SCREEN_STOP.find(norm)?.let { return "mot d'arret « ${it.value} »" }
         val opts = options(text)
-        opts.firstOrNull { OPTION_STOP.find(normalize(it.label))?.value in CONFIRM_LABELS }
+        opts.firstOrNull { isConfirmLabel(it.label) }
             ?.let { return "option de confirmation « ${it.label} »" }
         if (opts.isEmpty()) return "saisie attendue ou ecran final"
         return null
     }
 
-    private val CONFIRM_LABELS = setOf("oui", "accepter", "ok", "payer", "confirmer", "valider")
+    // « Oui », « OK », « Confirmer... », « Valider », ou exactement « Payer » : ecran de confirmation.
+    private val CONFIRM_FIRST_WORDS = setOf("oui", "accepter", "ok", "confirmer", "confirmez", "valider", "validez")
+
+    private fun isConfirmLabel(label: String): Boolean {
+        val words = normalize(label).split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
+        return words.isNotEmpty() && (words[0] in CONFIRM_FIRST_WORDS || words == listOf("payer"))
+    }
 
     // Raison pour laquelle on ne selectionne PAS cette option, ou null si elle est sure.
     fun optionBlock(option: UssdOption): String? {

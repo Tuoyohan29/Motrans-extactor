@@ -37,14 +37,22 @@ class UssdExplorerTest {
     @Test
     fun n_envoie_jamais_une_option_de_confirmation_ou_de_prix() {
         val port = TreePort(mapOf(
-            "" to "Menu\n1. Info compte\n2. Oui\n3. Pass 500F\n4. Confirmer\n5. Payer facture\n6. Emprunter\n7. Valider",
+            "" to "Menu\n1. Info compte\n2. Pass 500F\n3. Payer facture\n4. Emprunter",
             "1" to "Votre compte est actif.\n1. Details",
         ))
         val result = explorer(port).explore("#144#")
         assertTrue("seule la touche 1 doit partir : ${port.replies}", port.replies.all { it == "1" })
         assertTrue(port.replies.isNotEmpty())
         val root = result.nodes.first()
-        assertEquals(setOf("2", "3", "4", "5", "6", "7"), root.blockedOptions.keys)
+        assertEquals(setOf("2", "3", "4"), root.blockedOptions.keys)
+    }
+
+    @Test
+    fun menu_avec_option_confirmer_ou_valider_ne_part_pas() {
+        val port = TreePort(mapOf("" to "Achat\n1. Confirmer\n2. Valider\n3. Info"))
+        val result = explorer(port).explore("*100#")
+        assertTrue(port.replies.isEmpty())
+        assertNotNull(result.nodes.single().stopReason)
     }
 
     @Test
