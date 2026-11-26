@@ -177,14 +177,14 @@ class WaveGuardTest {
     @Test fun gateRefusesAGestureOutsideWave() {
         // Le premier plan change juste avant l'appui : le garde-fou doit refuser (aucun appui).
         val ph = FakePhone()
+        var swiped = false
         val flaky = object : WavePhone by ph {
-            var calls = 0
-            override fun foreground() = if (++calls > 7) "com.autre.appli" to "X" else ph.foreground()
-            override fun tap(x: Int, y: Int) { ph.tap(x, y) }
+            override fun swipeDown() { swiped = true; ph.swipeDown() }
+            override fun foreground() = if (swiped) "com.autre.appli" to "X" else ph.foreground()
         }
         val out = Out()
-        WaveReader(flaky, out.sink).cycleSafe()
-        assertTrue(ph.taps.isEmpty() || out.alerts.isNotEmpty())
+        assertEquals(0 to "hors_wave", WaveReader(flaky, out.sink).cycleSafe())
+        assertTrue(ph.taps.isEmpty())
     }
 
     @Test fun seenKeysAreNotSentAgain() {
