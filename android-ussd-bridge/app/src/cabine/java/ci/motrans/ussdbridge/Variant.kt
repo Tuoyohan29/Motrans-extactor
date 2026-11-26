@@ -7,6 +7,7 @@ import android.telephony.TelephonyManager
 import androidx.core.content.ContextCompat
 import ci.motrans.ussdbridge.agent.Agent
 import ci.motrans.ussdbridge.agent.OperationWorker
+import ci.motrans.ussdbridge.explore.ExploreWorker
 import ci.motrans.ussdbridge.http.BridgeHttpServer
 import ci.motrans.ussdbridge.ussd.UssdController
 import org.json.JSONObject
@@ -40,7 +41,7 @@ object Variant {
     }
 
     fun extendHeartbeat(context: Context, body: JSONObject) {}
-    fun onHeartbeatReply(reply: JSONObject) {}
+    fun onHeartbeatReply(reply: JSONObject) { ExploreWorker.onHeartbeatReply(reply) }
     fun onEmergencyStop() { UssdController.cancel() }
 
     fun createExtras(context: Context): List<Extras> = listOf(
@@ -50,5 +51,6 @@ object Variant {
             override fun stop() { server.stop() }
         },
         OperationWorker(context),
+        ExploreWorker(context),
     )
 }

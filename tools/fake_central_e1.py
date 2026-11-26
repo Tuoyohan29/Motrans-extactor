@@ -62,12 +62,17 @@ class State:
         self.event_ids = set()
         self.heartbeats = 0
         self.stop_after = stop_after
+        self.explore_codes = []
         self.log_path = log_path
 
     def log(self, line):
         stamp = time.strftime("%H:%M:%S")
         text = f"{stamp} {line}"
-        print(text, flush=True)
+        try:
+            print(text, flush=True)
+        except UnicodeEncodeError:
+            enc = getattr(sys.stdout, 'encoding', None) or 'ascii'
+            print(text.encode(enc, 'replace').decode(enc), flush=True)
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(text + "\n")
 
@@ -134,7 +139,12 @@ class Handler(BaseHTTPRequestHandler):
                 f"model={info.get('model')} sim={info.get('simOperator')} v={data.get('version')}"
             )
             stop = STATE.stop_after is not None and n >= STATE.stop_after
-            return self._send(200, {"ok": True, "stop": stop})
+            reply = {"ok": True, "stop": stop}
+            if STATE.explore_codes:
+                reply["exploreCodes"] = STATE.explore_codes
+                if n == 2:  # ordre d'exploration une seule fois (au 2e battement)
+                    reply["explore"] = True
+            return self._send(200, reply)
         if route == "events":
             eid = data.get("eventId")
             dup = eid in STATE.event_ids
@@ -161,12 +171,14 @@ def main():
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--scenario", default="consultation", choices=list(SCENARIOS) + ["aucun"])
     parser.add_argument("--stop-after", type=int, default=None)
+    parser.add_argument("--explore", default="", help="codes racines USSD separes par des virgules (ordre explore)")
     parser.add_argument("--log", default="fake_central.log")
     args = parser.parse_args()
     scenario = None if args.scenario == "aucun" else dict(SCENARIOS[args.scenario])
     if scenario:
         scenario["operationId"] += time.strftime("-%H%M%S")  # unique : une operation deja traitee n'est jamais rejouee
     STATE = State(scenario, args.stop_after, args.log)
+    STATE.explore_codes = [c for c in args.explore.split(",") if c]
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     STATE.log(f"faux central sur 127.0.0.1:{args.port}, scenario={args.scenario}, extracteur={EXTRACTOR}")
     try:
