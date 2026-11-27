@@ -91,17 +91,21 @@ class WaveWorker(private val context: Context) : Extras {
     }
 
     private fun cycle() {
-        val svc = WaveAccessibilityService.instance ?: return
+        val svc = WaveAccessibilityService.instance ?: run { Log.w(tag, "cycle: service d'accessibilite non lie"); return }
         val reader = WaveReader(svc, WaveSink { kind, key, payload ->
             if (kind == "event") {
+                Log.i(tag, "evenement historique $key")
                 Agent.event("wave_history", null, payload, eventIdOf(key))
                 remember(key)
             } else {
+                Log.w(tag, "alerte lecteur $key : ${payload.optString("message")}")
                 alert("wave_history_alert", key, payload.optString("message"))
             }
         })
         reader.seen.addAll(seenKeys)
-        val (_, failure) = reader.cycleSafe()
+        Log.i(tag, "cycle: debut")
+        val (sent, failure) = reader.cycleSafe()
+        Log.i(tag, "cycle: envoyes=$sent echec=$failure")
         if (failure == null) {
             Agent.prefs().edit().putLong("wave_last_pass", System.currentTimeMillis()).apply()
             // Un passage reussi efface les alertes d'historique : la prochaine panne sera reannoncee.
