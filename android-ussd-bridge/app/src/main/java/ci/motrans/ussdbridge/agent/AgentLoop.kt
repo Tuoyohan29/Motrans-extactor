@@ -47,7 +47,7 @@ class AgentLoop(private val context: Context) {
                         lastBeat = System.currentTimeMillis()
                         heartbeat(c)
                     }
-                    if (Agent.outbox.size > 0) {
+                    if (Agent.outbox.size > 0 && !CentralClient.backoff.isBlocked()) {
                         Agent.outbox.flush(c) { path, code -> Log.w(tag, "envoi abandonne ($code) : $path") }
                     }
                 } else {
@@ -108,6 +108,6 @@ class AgentLoop(private val context: Context) {
 
     companion object {
         // Intervalle serveur en secondes -> ms ; absent ou hors 5..600 s : defaut 30 s.
-        fun intervalMs(sec: Int): Long = if (sec in 5..600) sec * 1000L else 30_000L
+        fun intervalMs(sec: Int): Long = if (sec in 30..600) sec * 1000L else 30_000L
     }
 }

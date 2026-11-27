@@ -17,6 +17,13 @@ class CentralClient(
     private val root = baseUrl.trim().trimEnd('/') + "/extractors/" + extractorId + "/"
 
     private fun call(method: String, path: String, body: String?): HttpReply {
+        if (backoff.isBlocked()) throw java.io.IOException("attente apres Vercel Security Checkpoint")
+        val reply = rawCall(method, path, body)
+        if (Backoff.isCheckpoint(reply.code, reply.body)) backoff.onBlocked() else backoff.onSuccess()
+        return reply
+    }
+
+    private fun rawCall(method: String, path: String, body: String?): HttpReply {
         val conn = URL(root + path).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
@@ -39,9 +46,10 @@ class CentralClient(
         }
     }
 
-    override fun post(path: String, body: String): SendResult = classify(
-        try { call("POST", path, body).code } catch (e: Exception) { -1 },
-    )
+    override fun post(path: String, body: String): SendResult {
+        val reply = try { call("POST", path, body) } catch (e: Exception) { return SendResult.Retry }
+        return classify(reply.code, reply.body)
+    }
 
     // Heartbeat : la reponse peut contenir {"stop": true} (arret d'urgence).
     fun heartbeat(body: JSONObject): JSONObject? {
@@ -59,8 +67,12 @@ class CentralClient(
     }
 
     companion object {
-        fun classify(code: Int): SendResult = when {
+        // Une seule attente pour tout le process (un seul serveur, une seule protection).
+        val backoff = Backoff()
+
+        fun classify(code: Int, body: String = ""): SendResult = when {
             code in 200..299 -> SendResult.Ok
+            Backoff.isCheckpoint(code, body) -> SendResult.Retry
             code == -1 || code >= 500 || code == 408 || code == 429 -> SendResult.Retry
             else -> SendResult.Drop(code)
         }
