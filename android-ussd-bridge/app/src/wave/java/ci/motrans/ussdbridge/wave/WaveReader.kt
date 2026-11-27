@@ -119,12 +119,20 @@ class WaveReader(
         phone.swipeDown() // rafraichir : navigation, pas un bouton
         phone.sleep(navWait * 2)
         var root = homeRoot()
+        // Apres le rafraichissement la liste se recharge : attendre qu'elle reapparaisse (6 lectures max).
+        var waits = 0
+        while (WaveScreens.kind(root) == "home" && WaveScreens.historyEntries(root).isEmpty() && waits++ < 6) {
+            phone.sleep(navWait)
+            gate(WaveScreens.HOME)
+            root = homeRoot()
+        }
         if (WaveScreens.kind(root) != "home") throw Unexpected("ecran_inattendu", "l'accueil Wave n'affiche pas l'historique")
         var sent = 0
         while (sent < maxEntries) {
             val entries = WaveScreens.historyEntries(root)
             val keys = keys(entries)
             val todo = entries.zip(keys).filter { it.second !in seen }
+            android.util.Log.i("WaveReader", "entrees=${entries.size} a_lire=${todo.size} deja_vues=${seen.size}")
             if (todo.isEmpty()) break
             val (e, k) = todo.last() // le plus ancien non lu : l'ordre d'arrivee est conserve
             sent += readOne(root, e, k)
