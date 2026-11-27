@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 docs/e0/ecrans/**/*.png
 /.wave_historique_state.json
+docs/e1/captures/
